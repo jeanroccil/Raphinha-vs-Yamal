@@ -1,0 +1,10 @@
+source,player,metric,alternative_observed,chosen_value,decision,source_url,retrieved_date
+La Liga profiles,Raphinha,appearances; minutes,11; 813,12; 903,Use FotMob season totals; Opta agrees. Profile coverage differs.,https://www.laliga.com/en-GB/player/raphinha,2026-11-23
+La Liga profiles,Lamine Yamal,appearances; minutes; assists,12; 995; 8,13; 1085; 9,Use FotMob season totals; Opta and official assist leaderboard agree on 9 assists.,https://www.laliga.com/en-GB/player/lamine-yamal,2026-11-23
+La Liga scorer leaderboard,Raphinha,goals; appearances,15; 12,15; 12,Official crosscheck agrees with chosen league snapshot.,https://www.laliga.com/en-US/stats/laliga-easports/scorers/team/fc-barcelona,2026-11-23
+La Liga scorer leaderboard,Lamine Yamal,goals; appearances,10; 13,10; 13,Official crosscheck agrees with chosen league snapshot.,https://www.laliga.com/en-US/stats/laliga-easports/scorers/team/fc-barcelona,2026-11-23
+La Liga assist leaderboard,Lamine Yamal,assists; appearances,9; 13,9; 13,Official crosscheck agrees with chosen league snapshot.,https://www.laliga.com/en-US/stats/laliga-easports/assists,2026-11-23
+FBref indexed summary,Raphinha,league minutes,897,903,Do not mix FBref minutes with FotMob counts. Direct FBref page unavailable.,https://fbref.com/en/players/3423f250/matchlogs/2026-2027/c12/Raphinha-Match-Logs,2026-11-23
+FBref indexed summary,Lamine Yamal,league minutes,1081,1085,Do not mix FBref minutes with FotMob counts. Direct FBref page unavailable.,https://fbref.com/en/players/82ec26c1/matchlogs/2026-2027/c12/summary/Lamine-Yamal-Match-Logs,2026-11-23
+FotMob shot map,Lamine Yamal,xg,9.34,9.35,Use Season performance xG for both players; do not combine widgets. Difference retained in audit.,https://www.fotmob.com/players/1467236/lamine-yamal,2026-11-23
+Understat,Both,2026 team data,Unavailable,,Team URL returned an error page; no Understat values used.,https://understat.com/team/Barcelona/2026,2026-11-23

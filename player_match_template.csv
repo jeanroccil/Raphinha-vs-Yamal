@@ -1,0 +1,35 @@
+match_id,date,competition,opponent,venue,player,minutes,started,goals,assists,penalty_goals,npxg,xa,chances_created,successful_dribbles,source_url,verification_status
+2026-08-23_La_Liga,2026-08-23,La Liga,Elche,Away,Raphinha,,,,,,,,,,,not_collected
+2026-08-23_La_Liga,2026-08-23,La Liga,Elche,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-08-27_La_Liga,2026-08-27,La Liga,Athletic Club,Home,Raphinha,,,,,,,,,,,not_collected
+2026-08-27_La_Liga,2026-08-27,La Liga,Athletic Club,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-08-31_La_Liga,2026-08-31,La Liga,Rayo Vallecano,Home,Raphinha,,,,,,,,,,,not_collected
+2026-08-31_La_Liga,2026-08-31,La Liga,Rayo Vallecano,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-09-06_La_Liga,2026-09-06,La Liga,Valencia,Away,Raphinha,,,,,,,,,,,not_collected
+2026-09-06_La_Liga,2026-09-06,La Liga,Valencia,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-09-09_Champions_League,2026-09-09,Champions League,Feyenoord,Home,Raphinha,,,,,,,,,,,not_collected
+2026-09-09_Champions_League,2026-09-09,Champions League,Feyenoord,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-09-13_La_Liga,2026-09-13,La Liga,Levante,Away,Raphinha,,,,,,,,,,,not_collected
+2026-09-13_La_Liga,2026-09-13,La Liga,Levante,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-09-16_La_Liga,2026-09-16,La Liga,Racing de Santander,Home,Raphinha,,,,,,,,,,,not_collected
+2026-09-16_La_Liga,2026-09-16,La Liga,Racing de Santander,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-09-19_La_Liga,2026-09-19,La Liga,Sevilla,Away,Raphinha,,,,,,,,,,,not_collected
+2026-09-19_La_Liga,2026-09-19,La Liga,Sevilla,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-10-10_La_Liga,2026-10-10,La Liga,Getafe,Home,Raphinha,,,,,,,,,,,not_collected
+2026-10-10_La_Liga,2026-10-10,La Liga,Getafe,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-10-13_Champions_League,2026-10-13,Champions League,Galatasaray,Away,Raphinha,,,,,,,,,,,not_collected
+2026-10-13_Champions_League,2026-10-13,Champions League,Galatasaray,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-10-17_La_Liga,2026-10-17,La Liga,Real Betis,Away,Raphinha,,,,,,,,,,,not_collected
+2026-10-17_La_Liga,2026-10-17,La Liga,Real Betis,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-10-20_Champions_League,2026-10-20,Champions League,Paris Saint-Germain,Away,Raphinha,,,,,,,,,,,not_collected
+2026-10-20_Champions_League,2026-10-20,Champions League,Paris Saint-Germain,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-10-25_La_Liga,2026-10-25,La Liga,Real Madrid,Home,Raphinha,,,,,,,,,,,not_collected
+2026-10-25_La_Liga,2026-10-25,La Liga,Real Madrid,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-10-31_La_Liga,2026-10-31,La Liga,Alaves,Home,Raphinha,,,,,,,,,,,not_collected
+2026-10-31_La_Liga,2026-10-31,La Liga,Alaves,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-11-03_Champions_League,2026-11-03,Champions League,Aston Villa,Home,Raphinha,,,,,,,,,,,not_collected
+2026-11-03_Champions_League,2026-11-03,Champions League,Aston Villa,Home,Lamine Yamal,,,,,,,,,,,not_collected
+2026-11-08_La_Liga,2026-11-08,La Liga,Atletico Madrid,Away,Raphinha,,,,,,,,,,,not_collected
+2026-11-08_La_Liga,2026-11-08,La Liga,Atletico Madrid,Away,Lamine Yamal,,,,,,,,,,,not_collected
+2026-11-22_La_Liga,2026-11-22,La Liga,Villarreal,Home,Raphinha,,,,,,,,,,,not_collected
+2026-11-22_La_Liga,2026-11-22,La Liga,Villarreal,Home,Lamine Yamal,,,,,,,,,,,not_collected

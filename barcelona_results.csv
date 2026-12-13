@@ -1,0 +1,18 @@
+match_id,date,season,competition,opponent,venue,barcelona_goals,opponent_goals,provider,source_url,retrieved_date
+2026-08-23_La_Liga,2026-08-23,2026/2027,La Liga,Elche,Away,5,0,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-08-27_La_Liga,2026-08-27,2026/2027,La Liga,Athletic Club,Home,2,0,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-08-31_La_Liga,2026-08-31,2026/2027,La Liga,Rayo Vallecano,Home,5,2,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-09-06_La_Liga,2026-09-06,2026/2027,La Liga,Valencia,Away,5,0,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-09-09_Champions_League,2026-09-09,2026/2027,Champions League,Feyenoord,Home,5,1,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-09-13_La_Liga,2026-09-13,2026/2027,La Liga,Levante,Away,4,2,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-09-16_La_Liga,2026-09-16,2026/2027,La Liga,Racing de Santander,Home,7,2,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-09-19_La_Liga,2026-09-19,2026/2027,La Liga,Sevilla,Away,3,1,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-10-10_La_Liga,2026-10-10,2026/2027,La Liga,Getafe,Home,3,0,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-10-13_Champions_League,2026-10-13,2026/2027,Champions League,Galatasaray,Away,4,1,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-10-17_La_Liga,2026-10-17,2026/2027,La Liga,Real Betis,Away,5,2,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-10-20_Champions_League,2026-10-20,2026/2027,Champions League,Paris Saint-Germain,Away,2,4,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-10-25_La_Liga,2026-10-25,2026/2027,La Liga,Real Madrid,Home,1,2,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-10-31_La_Liga,2026-10-31,2026/2027,La Liga,Alaves,Home,6,1,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-11-03_Champions_League,2026-11-03,2026/2027,Champions League,Aston Villa,Home,3,0,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-11-08_La_Liga,2026-11-08,2026/2027,La Liga,Atletico Madrid,Away,2,1,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23
+2026-11-22_La_Liga,2026-11-22,2026/2027,La Liga,Villarreal,Home,3,2,FC Barcelona,https://www.fcbarcelona.com/en/football/first-team/results,2026-11-23

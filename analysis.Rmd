@@ -1,0 +1,452 @@
+---
+title: "Raphinha vs. Lamine Yamal: Who Contributes More?"
+subtitle: "2026/27 season to date | Barcelona | La Liga first, Champions League separately"
+author: "Jean-Raymond Occil Jr."
+date: "Snapshot collected November 23, 2026; matches through November 22, 2026"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    self_contained: true
+    theme: flatly
+params:
+  through_date: "2026-11-22"
+  retrieved_date: "2026-11-23"
+---
+
+```{r setup, include=FALSE}
+required <- c("dplyr", "tidyr", "readr", "ggplot2", "knitr")
+missing <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing)) {
+  stop("Install these packages first: ", paste(missing, collapse = ", "))
+}
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+library(knitr)
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.height = 5, dpi = 160,
+                      fig.path = "figures/report-")
+theme_set(theme_minimal(base_size = 12) +
+            theme(panel.grid.minor = element_blank(),
+                  plot.title = element_text(face = "bold"),
+                  plot.caption = element_text(hjust = 0, size = 9),
+                  legend.position = "top"))
+player_colors <- c("Raphinha" = "#AC2454", "Lamine Yamal" = "#087F8C")
+dir.create("figures", showWarnings = FALSE)
+save_chart <- function(p, name, width = 9, height = 5) {
+  ggsave(file.path("figures", paste0(name, ".png")), p,
+         width = width, height = height, dpi = 200, bg = "white")
+  ggsave(file.path("figures", paste0(name, ".pdf")), p,
+         width = width, height = height, bg = "white")
+  p
+}
+```
+
+# The claim we are testing
+
+**Starting hypothesis:** Raphinha has performed better and is more important to
+Barcelona than Lamine Yamal in 2026/27. The conclusion can support either player,
+split by role, or remain inconclusive.
+
+These are two different questions:
+
+1. **Performance:** Who has contributed more as a scorer, creator, ball carrier,
+   and defensive participant, both in total and per minute?
+2. **Importance:** How does Barcelona perform when each player is unavailable or
+   off the field, after considering opponents, teammates, and game state?
+
+The collected season totals answer the first question descriptively. They do
+not identify the second player's replacement value or a causal team effect.
+This is a season-to-date comparison, not a final judgment about the whole season
+or either player's career. Age, potential, transfer value, international games,
+and preseason games are outside the question.
+
+# Data and source decisions
+
+```{r load-data}
+# Keep this Rmd and the CSV files in the same folder.
+# RStudio's Knit uses the Rmd's folder; an absolute path is unnecessary.
+league_raw <- read_csv("laliga_player_totals.csv", show_col_types = FALSE)
+ucl_raw <- read_csv("ucl_player_totals.csv", show_col_types = FALSE)
+opta <- read_csv("opta_basic_crosscheck.csv", show_col_types = FALSE)
+fixtures <- read_csv("barcelona_results.csv", show_col_types = FALSE)
+audit <- read_csv("source_audit.csv", show_col_types = FALSE)
+
+stopifnot(nrow(league_raw) == 2L, nrow(ucl_raw) == 2L,
+          all(league_raw$season == "2026/2027"),
+          all(ucl_raw$season == "2026/2027"),
+          all(league_raw$through_date == as.Date(params$through_date)),
+          all(ucl_raw$through_date == as.Date(params$through_date)),
+          all(league_raw$minutes > 0),
+          all(league_raw$penalty_goals <= league_raw$goals),
+          all(league_raw$npxg <= league_raw$xg),
+          all(league_raw$shots_on_target <= league_raw$shots),
+          !anyDuplicated(league_raw$player))
+
+# The primary-provider basic counts must agree before making rate comparisons.
+check <- bind_rows(league_raw, ucl_raw) |>
+  select(player, competition, appearances, minutes, goals, assists) |>
+  inner_join(opta, by = c("player", "competition"), suffix = c("", "_opta"))
+stopifnot(nrow(check) == 4L,
+          all(check$minutes == check$minutes_opta),
+          all(check$appearances == check$appearances_opta),
+          all(check$goals == check$goals_opta),
+          all(check$assists == check$assists_opta))
+
+league_games <- fixtures |> filter(competition == "La Liga")
+stopifnot(nrow(league_games) == 13L,
+          sum(league_games$barcelona_goals) == 51,
+          sum(league_games$opponent_goals) == 15)
+```
+
+| Source | Use | Decision |
+|:--|:--|:--|
+| FotMob player pages, **2026/2027 → LaLiga → Season performance → Total** | All league totals and advanced metrics | Use both players' displayed season-performance totals from the same interface. |
+| Opta Analyst player pages | Independent publication of basic counts | Appearances, minutes, goals, and assists agree with the selected league snapshot and UEFA snapshot. This is a crosscheck, not proof that the underlying feeds are independent. |
+| Official La Liga leaderboards | Goals, assists, and appearance crosschecks | Current leaderboards agree on the central totals. Player-profile widgets have different coverage and are excluded. |
+| UEFA player statistics | Champions League only | Keep separate from La Liga; do not import UEFA metric definitions into league columns. |
+| FC Barcelona results | Fixture list and results | Only La Liga and Champions League; omit friendlies and the Joan Gamper match. |
+
+The figures were transcribed from the displayed pages on November 23. CSV files
+freeze that snapshot; knitting this report does not refresh the websites.
+`source_audit.csv` records discrepancies rather than silently changing sources.
+For example, Yamal's FotMob shot map shows 9.34 xG while the season-performance
+table shows 9.35; this analysis uses **9.35 from Season performance**. Provider
+revisions and minute conventions can differ, so never combine a player's count
+from one source with minutes from another source.
+
+```{r source-links, results='asis', echo=FALSE}
+links <- bind_rows(league_raw, ucl_raw) |> select(player, competition, source_url)
+for (i in seq_len(nrow(links))) {
+  cat(sprintf("- [%s — %s](%s)\n", links$player[i],
+              links$competition[i], links$source_url[i]))
+}
+```
+
+# Define the measures before comparing players
+
+For any count, use the ratio of totals:
+
+\[
+\text{count per 90} = \frac{90\times\text{season count}}{\text{season minutes}}.
+\]
+
+Do not average match-level per-90 rates: a five-minute appearance would receive
+the same weight as a full match.
+
+| Dimension | Main measures | What they help assess |
+|:--|:--|:--|
+| Scoring | Non-penalty goals/90; non-penalty xG/90 | Actual scoring and quality of non-penalty shooting opportunities. |
+| Creation | Assists/90; xA/90; chances created/90 | Actual assists plus creation measures that depend less directly on teammates finishing. |
+| Combined attack | (Non-penalty goals + assists)/90; (npxG + xA)/90 | A useful attacking summary with separate component results retained. |
+| Ball use | Successful dribbles/90; line-breaking passes/90 | Different aspects of moving the attack forward; neither is a complete progression measure. |
+| Defensive activity | Final-third recoveries/90; tackles and interceptions | Recorded defensive actions, not total pressing, positioning, or off-ball work. |
+| Availability | Starts and minutes, plus share of nominal team minutes | Cumulative opportunity to contribute. Availability is not a causal impact estimate. |
+
+Penalties count as real production. Show them in the main totals and repeat the
+comparison without them to assess the effect of penalty-taking duties. A
+non-penalty goal can still come from a corner or free kick: **non-penalty does
+not mean open play**. Do not estimate npxG by subtracting a universal penalty
+value from xG; use the provider's npxG field.
+
+`xa` retains FotMob's **Expected assists (xA)** label. Do not relabel it as xAG or
+assisted-shot xG. The sum npxG + xA is an individual attacking summary, not
+unique team goals; actions by these two teammates can be related. Do not add
+their goal involvements and call the sum Barcelona's distinct goals.
+
+```{r derive-rates}
+league <- league_raw |>
+  mutate(non_penalty_goals = goals - penalty_goals,
+         goals_assists = goals + assists,
+         np_goals_assists = non_penalty_goals + assists,
+         npxg_xa = npxg + xa,
+         goals90 = 90 * goals / minutes,
+         npg90 = 90 * non_penalty_goals / minutes,
+         assists90 = 90 * assists / minutes,
+         ga90 = 90 * goals_assists / minutes,
+         npga90 = 90 * np_goals_assists / minutes,
+         npxg90 = 90 * npxg / minutes,
+         xa90 = 90 * xa / minutes,
+         npxg_xa90 = 90 * npxg_xa / minutes,
+         chances90 = 90 * chances_created / minutes,
+         big_chances90 = 90 * big_chances_created / minutes,
+         dribbles90 = 90 * successful_dribbles / minutes,
+         line_breaking90 = 90 * line_breaking_passes / minutes,
+         final_third_wins90 = 90 * possession_won_final_third / minutes,
+         nominal_minutes_share = minutes / (90 * nrow(league_games)))
+
+write_csv(league, "derived_laliga_metrics.csv")
+```
+
+# What the collected numbers show
+
+```{r headline-table, echo=FALSE}
+league |>
+  select(Player = player, Apps = appearances, Minutes = minutes, Goals = goals,
+         Assists = assists, `Penalty goals` = penalty_goals,
+         `G+A/90` = ga90, `NP goals+A/90` = npga90) |>
+  kable(digits = 3, caption = "La Liga only; season to November 22, 2026. Source: FotMob; basic counts crosschecked with Opta Analyst.")
+```
+
+**Reading this snapshot:** Raphinha leads in goals and goals per 90. Yamal leads
+in assists and the collected creation and dribbling measures. After excluding
+penalty goals, goals plus assists per 90 are nearly equal. This supports a
+strong scoring argument for Raphinha, while an overall superiority claim needs
+more than goal totals. The following figures show where the argument holds and
+where the evidence favors Yamal.
+
+## Figure 1: What kind of production?
+
+```{r production, fig.cap='Penalties and assists are shown separately. Goal-involvement counts are individual credits, not distinct team goals.'}
+production <- league |>
+  select(player, `Non-penalty goals` = non_penalty_goals,
+         `Penalty goals` = penalty_goals, Assists = assists) |>
+  pivot_longer(-player, names_to = "component", values_to = "count")
+
+p1 <- ggplot(production, aes(x = player, y = count, fill = component)) +
+  geom_col(position = position_dodge(width = .8), width = .7) +
+  geom_text(aes(label = count), position = position_dodge(width = .8),
+            vjust = -.4, size = 4) +
+  scale_fill_manual(values = c("Non-penalty goals" = "#34495E",
+                                "Penalty goals" = "#D6A138", Assists = "#087F8C")) +
+  scale_y_continuous(expand = expansion(mult = c(0, .15))) +
+  labs(title = "Raphinha scores more; Yamal provides more assists",
+       subtitle = "La Liga 2026/27 through November 22 | Total production",
+       x = NULL, y = "Count", fill = NULL,
+       caption = "Source: FotMob season-performance totals; collected November 23, 2026.")
+save_chart(p1, "01_production")
+```
+
+## Figure 2: Does the conclusion depend on penalties?
+
+```{r penalty-sensitivity, fig.height=6}
+labels <- c(npg90 = "Non-penalty goals/90", assists90 = "Assists/90",
+            ga90 = "Goals + assists/90", npga90 = "Non-penalty goals + assists/90")
+rates <- league |>
+  select(player, all_of(names(labels))) |>
+  pivot_longer(-player, names_to = "metric", values_to = "rate") |>
+  mutate(metric = factor(metric, levels = names(labels), labels = unname(labels)))
+p2 <- ggplot(rates, aes(x = rate, y = player, color = player)) +
+  geom_point(size = 3.8) +
+  geom_text(aes(label = sprintf("%.3f", rate)), vjust = -1, size = 3.5,
+            show.legend = FALSE) +
+  facet_wrap(~metric, ncol = 2, scales = "free_x") +
+  scale_color_manual(values = player_colors) +
+  scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(.03, .18))) +
+  scale_y_discrete(expand = expansion(add = .8)) +
+  labs(title = "The penalty adjustment nearly levels combined output",
+       subtitle = "Compare each panel separately; panels have different horizontal scales",
+       x = "Per 90 minutes", y = NULL, color = NULL,
+       caption = "Source: FotMob. Rates = 90 x total / minutes; no inferential intervals from two aggregate rows.")
+save_chart(p2, "02_penalty_sensitivity", height = 6)
+```
+
+## Figure 3: Scorer versus creator
+
+```{r expected-contribution}
+p3 <- ggplot(league, aes(x = npxg90, y = xa90, color = player)) +
+  geom_point(size = 5) +
+  geom_text(aes(label = player), vjust = -1, size = 4, show.legend = FALSE) +
+  scale_color_manual(values = player_colors) +
+  scale_x_continuous(limits = c(0, max(league$npxg90) * 1.2)) +
+  scale_y_continuous(limits = c(0, max(league$xa90) * 1.25)) +
+  labs(title = "Two different attacking profiles",
+       subtitle = "Right = more non-penalty shooting value; up = more expected assists",
+       x = "Non-penalty xG per 90", y = "Expected assists (xA) per 90", color = NULL,
+       caption = "Source: FotMob season-performance totals. Two players describe a comparison, not a fitted relationship.")
+save_chart(p3, "03_scorer_creator")
+
+league |>
+  select(Player = player, `npxG/90` = npxg90, `xA/90` = xa90,
+         `(npxG+xA)/90` = npxg_xa90) |>
+  kable(digits = 3, caption = "Keep the two components visible alongside their sum.")
+```
+
+Raphinha also leads in the combined expected attacking summary in this
+snapshot. A higher goals-minus-xG figure can describe finishing above the
+model's expectation during this period; it does not prove that the same gap
+will persist. Expected metrics capture model estimates, not a player's complete
+ability or independent causal value.
+
+## Figure 4: Contributions beyond goals
+
+```{r wider-contributions, fig.height=7}
+other_labels <- c(chances90 = "Chances created/90",
+                  big_chances90 = "Big chances created/90",
+                  dribbles90 = "Successful dribbles/90",
+                  line_breaking90 = "Line-breaking passes/90",
+                  final_third_wins90 = "Possession won final third/90")
+other <- league |>
+  select(player, all_of(names(other_labels))) |>
+  pivot_longer(-player, names_to = "metric", values_to = "rate") |>
+  mutate(metric = factor(metric, levels = names(other_labels), labels = unname(other_labels)))
+p4 <- ggplot(other, aes(x = rate, y = player, color = player)) +
+  geom_point(size = 3.8) +
+  geom_text(aes(label = sprintf("%.2f", rate)), vjust = -1, size = 3.5,
+            show.legend = FALSE) +
+  facet_wrap(~metric, ncol = 2, scales = "free_x") +
+  scale_color_manual(values = player_colors) +
+  scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(.03, .18))) +
+  scale_y_discrete(expand = expansion(add = .8)) +
+  labs(title = "Yamal leads these creation and ball-use measures",
+       subtitle = "Different panel scales | Defensive actions are only a partial view of off-ball work",
+       x = "Per 90 minutes", y = NULL, color = NULL,
+       caption = "Source: FotMob season-performance totals. Chances, big chances, and xA overlap; do not count them as independent votes.")
+save_chart(p4, "04_wider_contributions", height = 7)
+```
+
+## Figure 5: Check the Champions League separately
+
+```{r champions-league, fig.height=6}
+ucl <- ucl_raw |>
+  mutate(goals90 = 90 * goals / minutes,
+         assists90 = 90 * assists / minutes,
+         ga90 = 90 * (goals + assists) / minutes,
+         distance90 = 90 * distance_km / minutes)
+ucl |>
+  select(Player = player, Apps = appearances, Minutes = minutes,
+         Goals = goals, Assists = assists, `Distance km/90` = distance90) |>
+  kable(digits = 2, caption = "UEFA Champions League only; UEFA official player statistics.")
+ucl_labels <- c(goals90 = "Goals/90", assists90 = "Assists/90", ga90 = "Goals + assists/90")
+ucl_long <- ucl |>
+  select(player, all_of(names(ucl_labels))) |>
+  pivot_longer(-player, names_to = "metric", values_to = "rate") |>
+  mutate(metric = factor(metric, levels = names(ucl_labels), labels = unname(ucl_labels)))
+p5 <- ggplot(ucl_long, aes(x = rate, y = player, color = player)) +
+  geom_point(size = 3.8) +
+  geom_text(aes(label = sprintf("%.2f", rate), hjust = ifelse(rate == 0, 0, .5)),
+            vjust = -1, size = 3.5,
+            show.legend = FALSE) +
+  facet_wrap(~metric, ncol = 2, scales = "free_x") +
+  scale_color_manual(values = player_colors) +
+  scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(.03, .18))) +
+  scale_y_discrete(expand = expansion(add = .8)) +
+  labs(title = "Europe: another scorer-versus-creator comparison",
+       subtitle = "Small sample: Raphinha 201 minutes; Yamal 360 minutes",
+       x = "Per 90 minutes", y = NULL, color = NULL,
+       caption = "Source: UEFA, collected November 23, 2026. Different opponent exposure; keep separate from La Liga.")
+save_chart(p5, "05_champions_league", height = 6)
+```
+
+The distance data give one limited view of physical activity. More distance
+does not by itself establish better pressing or more useful off-ball movement.
+Three or four appearances are insufficient for a firm general conclusion.
+
+## Figure 6: Availability contributes to season value
+
+```{r availability}
+p6 <- ggplot(league, aes(x = player, y = 100 * nominal_minutes_share, fill = player)) +
+  geom_col(width = .55, show.legend = FALSE) +
+  geom_text(aes(label = paste0(minutes, " min\n", sprintf("%.1f%%", 100 * nominal_minutes_share))),
+            vjust = -.3, size = 4) +
+  scale_fill_manual(values = player_colors) +
+  scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, 20),
+                     expand = expansion(mult = c(0, 0))) +
+  labs(title = "Yamal has played a larger share of league minutes",
+       subtitle = "13 Barcelona league matches; 1,170 nominal team minutes",
+       x = NULL, y = "Share of nominal team minutes (%)",
+       caption = "Source: FotMob player minutes; official Barcelona results. Nominal minutes exclude added time.")
+save_chart(p6, "06_availability")
+```
+
+# The next phase: test importance with match data
+
+`player_match_template.csv` has 34 scaffold rows: two players for each of the
+17 verified club fixtures. **Its player-stat cells are uncollected and blank.**
+They are not zeros. The report does not use that template as observed data.
+
+## Collection order
+
+1. Fill minutes, starts, goals, assists, and penalty goals for every fixture
+   from one consistent match-log provider. Check that totals reconcile with
+   this snapshot before analysis. Use zero minutes only for a verified
+   non-appearance; keep missing observations as NA.
+2. Add npxG, xA, chances created, and successful dribbles from that same
+   provider. Record the match URL and change `verification_status` to
+   `verified`. Keep competitions separate and use the same last match date.
+3. For on/off analysis, create a separate **stint table** with kickoff, each
+   substitution or red card, and the final whistle as boundaries. Each stint
+   needs duration, both players' on-field indicators, Barcelona/opponent npxG
+   from time-stamped shots, score at stint start, home/away, and the rest of
+   the lineup. Player match totals cannot reconstruct team on/off npxG.
+4. Add opponent strength measured before the match, such as a pre-match rating,
+   and record absence reasons if verified. Avoid final-table strength as a
+   substitute for what was known at the time.
+
+## Planned visuals and comparisons
+
+| Visual | Required data | Question |
+|:--|:--|:--|
+| Cumulative non-penalty goals + assists by Barcelona fixture | Complete player match rows, including verified absences | Is the advantage sustained or concentrated in a few matches? |
+| Paired match differences, with minutes shown | Matches in which both played | Does one player consistently contribute more against the same opponents? |
+| Five-match rolling totals divided by five-match minutes | Complete match rows | Does the pattern hold across form changes? Do not average per-match rates. |
+| Four-state on/off plot with minutes and match counts | Stint data: both on, Raphinha only, Yamal only, neither | How does team npxG difference vary with the available attacking pair? |
+| Tied/trailing versus leading comparison | Time-stamped events and substitutions | Is contribution concentrated in close games or after a lead is established? |
+
+For team performance, begin with:
+
+\[
+\text{team npxG difference per 90} =
+90\frac{\sum\text{Barcelona npxG}-\sum\text{opponent npxG}}
+{\sum\text{stint minutes}}.
+\]
+
+Show sample size and exposure for every state. Yamal started all 13 league
+matches in this snapshot, so there is no league full-match absence group for
+him. Substitution stints still offer some off-field time, but substitutions
+depend on score, fatigue, and tactics. Overlap with Raphinha and the rest of
+the lineup makes simple on/off differences confounded.
+
+If complete match data become available, resample **whole matches jointly for
+both players** to obtain exploratory bootstrap intervals for rate differences.
+Recompute each rate as 90 times the resampled sum of events divided by the
+resampled sum of minutes. Do not bootstrap the two aggregate player rows or
+treat every metric as an independent observation. Small samples, shared goals,
+and serial dependence limit those intervals. A larger sample could support an
+adjusted stint model with match-clustered uncertainty, but 13 league fixtures
+do not justify a crowded model or a causal claim.
+
+Do not subtract a player's goals from final scores and call the difference
+"points won": the rest of a match would not necessarily unfold the same way.
+Choose any strong-opponent subset before viewing outcomes, and show the
+full-season comparison beside it. Avoid a weighted "best player" index unless
+you explain the weights and test how different weights change the conclusion.
+
+# A conclusion that the data can support
+
+For this frozen snapshot, a defensible statement is:
+
+> Raphinha has been Barcelona's stronger scorer in the collected league data.
+> Yamal has been the stronger creator on the measures collected and has played
+> more minutes. Their non-penalty goals plus assists per 90 are nearly equal.
+> These totals do not establish which player's absence hurts Barcelona more.
+
+Before presenting to friends, choose what **better** means: scoring, creation,
+combined attacking performance, or overall season value. Report evidence that
+challenges the starting hypothesis as prominently as evidence that supports it.
+Tactical video review can add context on runs, positioning, and defensive
+assignments that public event totals do not capture.
+
+# References and reproducibility
+
+- [Raphinha, Opta Analyst](https://theanalyst.com/players/1383/raphinha)
+- [Lamine Yamal, Opta Analyst](https://theanalyst.com/players/1403/lamine-yamal)
+- [Official La Liga Barcelona scoring leaderboard](https://www.laliga.com/en-US/stats/laliga-easports/scorers/team/fc-barcelona)
+- [Official La Liga assist leaderboard](https://www.laliga.com/en-US/stats/laliga-easports/assists)
+- [FC Barcelona official results](https://www.fcbarcelona.com/en/football/first-team/results)
+- [FotMob statistics definitions](https://www.fotmob.com/faq)
+- [Opta event definitions](https://www.statsperform.com/opta-event-definitions/)
+
+The source URLs identify live pages and can change after collection. Keep
+these CSVs with the report, record any later revisions in the source audit, and
+update both players to the same cutoff. See `DATA_DICTIONARY.md` for units,
+file coverage, and source limitations. All plots are also saved to `figures/`
+as PNG and PDF when knitted.
+
+```{r session-info}
+sessionInfo()
+```
